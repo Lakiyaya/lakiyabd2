@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PROFESSIONAL GROUP BROADCAST</title>
+
+  <!-- Font Awesome + Animate.css -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+  <style>
+    /* Reset */
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    /* Hacking / red-black aesthetic */
+    html,body {
+      height:100%;
+      font-family: "Courier New", Courier, monospace;
+      background: radial-gradient(ellipse at center, rgba(40,0,0,0.6) 0%, rgba(10,0,0,0.8) 40%, #000 100%), linear-gradient(180deg,#0b0000 0%, #1b0000 100%);
+      color:#fff;
+      overflow-x:hidden;
+    }
+
+    /* subtle red scanlines */
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      background-image: linear-gradient(rgba(255,0,0,0.02) 1px, transparent 1px);
+      background-size: 100% 6px;
+      pointer-events:none;
+      mix-blend-mode: overlay;
+      z-index:0;
+      animation: scan 8s linear infinite;
+    }
+    @keyframes scan {
+      0% { transform: translateY(0); opacity:0.6 }
+      50% { transform: translateY(60px); opacity:0.35 }
+      100% { transform: translateY(0); opacity:0.6 }
+    }
+
+    /* subtle matrix rain using repeating characters */
+    .matrix {
+      position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.08;
+      background-image:
+        linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.65) 50%, rgba(0,0,0,0.85) 100%);
+      background-blend-mode: multiply;
+      font-size:12px;
+      color:#7f0000;
+      display:flex;
+      align-items:flex-start;
+      padding-left:10px;
+      overflow:hidden;
+    }
+    .matrix span {
+      display:block;
+      line-height:18px;
+      white-space:nowrap;
+      transform: translateY(-10vh);
+      animation: drop 10s linear infinite;
+    }
+    @keyframes drop {
+      0% { transform: translateY(-120vh); }
+      100% { transform: translateY(120vh); }
+    }
+
+    /* Container */
+    .container { position:relative; z-index:2; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+
+    .main { width:100%; max-width:640px; }
+
+    .box {
+      background: linear-gradient(180deg, rgba(10,0,0,0.55), rgba(0,0,0,0.6));
+      border: 1px solid rgba(255,10,10,0.08);
+      border-radius:14px;
+      padding:28px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7), 0 0 60px rgba(255,0,0,0.03) inset;
+      color:#e7e7e7;
+      backdrop-filter: blur(6px);
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* Neon header */
+    .logo { margin-bottom:18px; border-bottom:1px dashed rgba(255,0,0,0.06); padding-bottom:14px; display:flex; align-items:center; gap:14px; }
+    .logo i { font-size:36px; color:#ff3b3b; text-shadow:0 0 12px rgba(255,0,0,0.6); }
+    h3 {
+      font-size:22px; letter-spacing:1px;
+      background: linear-gradient(90deg,#ff6b6b,#ff2a2a);
+      -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+      margin-bottom:4px;
+    }
+    h6 { font-size:13px; color:#ff7b7b; opacity:0.95; }
+
+    /* Form inputs */
+    .input-container { margin-top:18px; }
+    .input-group { position:relative; margin-bottom:16px; }
+    .input-group i { position:absolute; left:12px; top:12px; color:#b84b4b; }
+    input, textarea {
+      width:100%; padding:14px 14px 14px 44px; border-radius:8px;
+      border:1px solid rgba(255,255,255,0.06);
+      background: rgba(0,0,0,0.35); color:#fff; font-size:15px;
+      box-shadow: inset 0 -1px 0 rgba(255,0,0,0.02);
+      transition: all 0.18s ease;
+    }
+    input:focus, textarea:focus { outline:none; border-color:#ff3b3b; box-shadow:0 6px 24px rgba(255,0,0,0.06); }
+
+    textarea { min-height:110px; resize:vertical; }
+
+    button {
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      width:100%; padding:14px; border-radius:8px; border: none; cursor:pointer;
+      background: linear-gradient(90deg,#ff1f1f,#c70000);
+      color:white; font-weight:700; letter-spacing:0.6px;
+      box-shadow: 0 8px 30px rgba(199,0,0,0.12);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    button:hover { transform:translateY(-3px); box-shadow:0 18px 40px rgba(199,0,0,0.16); }
+
+    #waiting-message { display:none; margin-top:12px; padding:10px; border-radius:6px; background:rgba(255,255,255,0.03); color:#ff8b8b; }
+
+    .result-container { text-align:center; margin-top:16px; background:rgba(0,0,0,0.12); padding:12px; border-radius:8px; min-height:56px; color:#ffb6b6; }
+
+    #copy { cursor:pointer; padding:8px 12px; border-radius:6px; background:rgba(255,255,255,0.02); display:inline-block; color:#fff; }
+
+    /* Small footer / powered by */
+    .powered {
+      margin-top:12px; text-align:center; font-size:12px; color:#ff9b9b; opacity:0.95;
+      display:block; font-weight:700;
+      text-shadow: 0 0 8px rgba(255,0,0,0.08);
+    }
+
+    /* floating icons */
+    .animation-container { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+    .floating-icon { position:absolute; font-size:20px; color:rgba(255,0,0,0.09); filter:blur(0.2px); }
+
+    /* Loading dots */
+    .loading { display:flex; gap:8px; align-items:center; justify-content:center; }
+    .loading-dot { width:8px; height:8px; border-radius:50%; background:#fff; animation: loading 1.4s infinite ease-in-out both; }
+    .loading-dot:nth-child(1) { animation-delay:-0.32s; } .loading-dot:nth-child(2){ animation-delay:-0.16s; }
+    @keyframes loading { 0%,80%,100%{ transform:scale(0);} 40%{ transform:scale(1);} }
+
+    /* Responsive tweaks */
+    @media (max-width:520px){
+      .box { padding:18px; border-radius:12px; }
+      h3{ font-size:18px }
+    }
+  </style>
+</head>
+<body>
+  <!-- matrix overlay (decorative) -->
+  <div class="matrix" aria-hidden="true">
+    <span>101010001010100110100101010100101010100101010100101010</span>
+  </div>
+
+  <!-- floating decorative icons -->
+  <div class="animation-container" id="animation-container"></div>
+
+  <div class="container">
+    <div class="main">
+      <div class="box animate__animated animate__fadeIn" id="box">
+        <div class="logo">
+          <i class="fab fa-whatsapp"></i>
+          <div>
+            <h3>WA GROUP BROADCAST SERVICE</h3>
+            <h6>POWERED BY CYBER LAKIYA</h6>
+          </div>
+        </div>
+
+        <div id="text">
+          <h6 style="color:#ffbcbc; margin-bottom:8px;">Enter Your Number with Country Code (e.g., 94)</h6>
+
+          <div class="input-container">
+            <div class="input-group">
+              <i class="fas fa-phone"></i>
+              <input placeholder="94774589636" type="number" id="number" name="">
+            </div>
+
+            <div class="input-group">
+              <i class="fas fa-link"></i>
+              <input placeholder="Group Invite Link" type="text" id="groupAInviteLink" name="">
+            </div>
+
+            <div class="input-group">
+              <i class="fas fa-image"></i>
+              <input placeholder="Image url" type="text" id="img" name="">
+            </div>
+
+            <div class="input-group">
+              <i class="fas fa-comment-alt"></i>
+              <textarea placeholder="Enter your detailed message/caption here..." id="caption" name=""></textarea>
+            </div>
+
+            <button id="submit" class="animate__animated animate__pulse animate__infinite">
+              <i class="fas fa-paper-plane"></i> Submit
+            </button>
+          </div>
+
+          <div id="waiting-message" class="animate__animated animate__fadeIn">
+            <div class="loading">
+              <div class="loading-dot"></div>
+              <div class="loading-dot"></div>
+              <div class="loading-dot"></div>
+            </div>
+            &nbsp;Please wait while we process your request
+          </div>
+
+          <div class="result-container">
+            <main id="pair"></main>
+            <div class="powered">✔ POWERED BY CYBER LAKIYA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Axios (client) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.0.0-alpha.1/axios.min.js"></script>
+  <script>
+    /* Floating icons generator */
+    function createFloatingIcons() {
+      const container = document.getElementById('animation-container');
+      const icons = ['fa-whatsapp','fa-bolt','fa-user-secret','fa-shield-alt','fa-code','fa-link','fa-bug'];
+      for (let i=0;i<18;i++){
+        const el = document.createElement('i');
+        const cls = icons[Math.floor(Math.random()*icons.length)];
+        el.className = `fas ${cls} floating-icon`;
+        el.style.left = Math.random()*100 + '%';
+        el.style.top = Math.random()*100 + '%';
+        el.style.opacity = (0.03 + Math.random()*0.12);
+        el.style.fontSize = (12 + Math.random()*28) + 'px';
+        el.style.transform = `translate(-50%,-50%) rotate(${Math.random()*360}deg)`;
+        el.style.animationDuration = (20 + Math.random()*30) + 's';
+        container.appendChild(el);
+      }
+    }
+    createFloatingIcons();
+
+    /* existing form JS (slightly adapted) */
+    let display = document.getElementById("pair");
+    let submitBtn = document.getElementById("submit");
+    let numberInput = document.getElementById("number");
+    let groupAInviteLinkInput = document.getElementById("groupAInviteLink");
+    let imgInput = document.getElementById("img");
+    let captionInput = document.getElementById("caption");
+
+    async function Copy() {
+      let obj = document.getElementById("copy");
+      if (!obj) return;
+      await navigator.clipboard.writeText(obj.innerText.replace('CODE: ', ''));
+      const prev = obj.innerHTML;
+      obj.innerHTML = "<i class='fas fa-check'></i> COPIED";
+      obj.classList.add("animate__animated","animate__bounceIn");
+      setTimeout(() => { obj.classList.remove("animate__bounceIn"); obj.innerHTML = prev; }, 1400);
+    }
+
+    submitBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<div class="loading"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div> Processing`;
+
+      if (!numberInput.value) {
+        display.innerHTML = '<div class="animate__animated animate__shakeX" style="color:#ff6b6b;font-weight:bold"><i class="fas fa-exclamation-triangle"></i> Enter your WhatsApp number with Country Code</div>';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+      } else if (numberInput.value.replace(/[^0-9]/g,"").length < 11) {
+        display.innerHTML = '<div class="animate__animated animate__shakeX" style="color:#ff6b6b;font-weight:bold"><i class="fas fa-exclamation-circle"></i> Invalid Number</div>';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+      } else {
+        const Malvin_King = numberInput.value.replace(/[^0-9]/g,"");
+        const groupAInviteLink = encodeURIComponent(groupAInviteLinkInput.value || "");
+        const img = encodeURIComponent(imgInput.value || "");
+        const caption = encodeURIComponent(captionInput.value || "");
+
+        // prettier formatting for number input
+        let bb = "";
+        let bbc = "";
+        const cc = Malvin_King.split('');
+        cc.map(a => {
+          bbc += a;
+          if (bbc.length == 3) { bb += " " + a; }
+          else if (bbc.length == 8) { bb += " " + a; }
+          else { bb += a; }
+        });
+        numberInput.type = "text";
+        numberInput.value = "+" + bb;
+        numberInput.style = "color:#ffb6b6;font-weight:700";
+
+        display.innerHTML = '<a style="color:#ffb6b6;font-weight:bold">Please Wait...</a><br><br>';
+
+        try {
+          let { data } = await axios(`/code?number=${Malvin_King}&groupAInviteLink=${groupAInviteLink}&caption=${caption}&imageUrl=${img}`);
+          let code = data.code || "Service Unavailable";
+          display.innerHTML = '<font id="copy" onclick="Copy()" style="color:#ff6b6b;font-weight:bold" size="5">CODE: <span style="color:#fff;font-weight:bold">' + code + '</span></font><br><br><br>';
+        } catch (error) {
+          display.innerHTML = '<a style="color:#ff6b6b;font-weight:bold">Failed to process request. Please try again.</a><br><br>';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+        }
+      }
+    });
+  </script>
+</body>
+</html> '<div class="animate__animated animate__shakeX" style="color:#ff6b6b;font-weight:bold"><i class="fas fa-exclamation-triangle"></i> Enter your WhatsApp number with Country Code</div>';
+        b.disabled = false;
+        b.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+      } else if (c.value.replace(/[^0-9]/g, "").length < 11) {
+        a.innerHTML = '<div class="animate__animated animate__shakeX" style="color:#ff6b6b;font-weight:bold"><i class="fas fa-exclamation-circle"></i> Invalid Number</div>';
+        b.disabled = false;
+        b.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+      } else {
+        const Malvin_King = c.value.replace(/[^0-9]/g, "");
+        const groupAInviteLink = encodeURIComponent(groupAInviteLinkInput.value);
+        const img = encodeURIComponent(imgInput.value);
+        const caption = encodeURIComponent(captionInput.value);
+
+        let bb = "";
+        let bbc = "";
+        const cc = Malvin_King.split('');
+        cc.map(a => {
+          bbc += a;
+          if (bbc.length == 3) {
+            bb += " " + a;
+          } else if (bbc.length == 8) {
+            bb += " " + a;
+          } else {
+            bb += a;
+          }
+        });
+        
+        c.type = "text";
+        c.value = "+" + bb;
+        c.style = "color:black;font-size:20px";
+        a.innerHTML = '<a style="color:white;font-weight:bold">Please Wait...</a><br><br>';
+        
+        try {
+          // Send all parameters to the server
+          let { data } = await axios(`/code?number=${Malvin_King}&groupAInviteLink=${groupAInviteLink}&caption=${caption}&imageUrl=${img}`);
+          let code = data.code || "Service Unavailable";
+          a.innerHTML = '<font id="copy" onclick="Copy()" style="color:red;font-weight:bold" size="5">CODE: <span style="color:white;font-weight:bold">' + code + '</span></font><br><br><br>';
+        } catch (error) {
+          a.innerHTML = '<a style="color:red;font-weight:bold">Failed to process request. Please try again.</a><br><br>';
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+  background: #101828;
+      font-size: 1rem;
+      color: #00e6ff;
+      box-shadow: inset 0 0 10px #00ffff44;
+    }
+
+    .input-container button {
+      width: 30%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 0 10px 10px 0;
+      background: linear-gradient(90deg, #0077ff, #00ffff);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      text-shadow: 0 0 5px #00ffff;
+    }
+
+    .input-container button:hover {
+      background: linear-gradient(90deg, #00ffff, #0077ff);
+      box-shadow: 0 0 20px #00ffff;
+    }
+
+    .centered-text {
+      margin-top: 20px;
+      color: #00e6ff;
+      font-weight: bold;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    .info-container {
+      margin-top: 25px;
+      background: rgba(0, 0, 30, 0.5);
+      padding: 1rem 1.5rem;
+      border-radius: 20px;
+      color: #aeeeff;
+      box-shadow: 0 0 25px #0077ff55;
+      animation: glow 2s infinite ease-in-out;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      flex-direction: column;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 15px #00ffff44; }
+      50% { box-shadow: 0 0 35px #00ffff99; }
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-item i {
+      animation: rotate 6s linear infinite;
+      color: #00ffff;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    #copy {
+      cursor: pointer;
+      animation: blink 1s infinite;
+      color: #00ffff;
+      font-weight: bold;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+  </style>
+</head>
+<body>
+  <div class="neon-bubbles" id="neon-bubbles"></div>
+  <div class="container">
+    <div class="box">
+      <i class="fa fa-user" style="color:#00ffff;"></i>
+      <h3>LAKIYA-MD MINI BOT</h3>
+      <h6>DEVELOPER: CYBER LAKIYA</h6>
+      <h6>📱 Enter your number with country code</h6>
+      <div class="input-container">
+        <input placeholder="9477455xxxx" type="number" id="number">
+        <button id="submit">Submit</button>
+      </div>
+      <a id="waiting-message" class="centered-text" style="display: none;">Please wait a while...</a>
+      <main id="pair"></main>
+
+      <div class="info-container">
+        <div class="info-item">
+          <i class="fas fa-clock"></i> Time: <span id="uptime">00:00:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Neon bubbles background
+    const container = document.getElementById("neon-bubbles");
+    const count = 40;
+    for (let i = 0; i < count; i++) {
+      const bubble = document.createElement("span");
+      bubble.style.left = Math.random() * 100 + "vw";
+      bubble.style.animationDuration = 5 + Math.random() * 5 + "s";
+      bubble.style.animationDelay = Math.random() * 8 + "s";
+      const hue = Math.floor(Math.random() * 360);
+      bubble.style.background = `radial-gradient(circle, hsl(${hue}, 100%, 75%), hsl(${hue}, 100%, 45%))`;
+      container.appendChild(bubble);
+    }
+
+    // Live Clock Time
+    const uptime = document.getElementById("uptime");
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let mins = String(now.getMinutes()).padStart(2, '0');
+      let secs = String(now.getSeconds()).padStart(2, '0');
+      let ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      uptime.textContent = `${hours}:${mins}:${secs} ${ampm}`;
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    // Code generation
+    let a = document.getElementById("pair");
+    let b = document.getElementById("submit");
+    let c = document.getElementById("number");
+
+    async function Copy() {
+      let text = document.getElementById("copy").innerText;
+      let obj = document.getElementById("copy");
+      await navigator.clipboard.writeText(obj.innerText.replace('CODE: ', ''));
+      obj.innerText = "COPIED";
+      obj.style = "color:lime;font-weight:bold";
+      setTimeout(() => {
+        obj.innerText = text;
+        obj.style = "color:#00ffff;font-weight:bold";
+      }, 500);
+    }
+
+    b.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (!c.value) {
+        a.innerHTML = '<a style="color:white;font-weight:bold">Enter your WhatsApp number with Country Code</a><br><br>';
+      } else if (c.value.replace(/[^0-9]/g, "").length < 11) {
+        a.innerHTML = '<a style="color:red;font-weight:bold">Invalid Number</a><br><br>';
+      } else {
+        const number = c.value.replace(/[^0-9]/g, "");
+        c.type = "text";
+        c.value = "+" + number;
+        c.style = "color:#00ffff;font-size:20px;background:#0d1628;";
+        a.innerHTML = '<a style="color:#00ffff;font-weight:bold">Please Wait...</a><br><br>';
+        let res = await fetch(`/code?number=${number}`);
+        let data = await res.json();
+        let code = data.code || "Service Unavailable";
+        a.innerHTML = `<div id="copy" onclick="Copy()">CODE: <span style="color:white;">${code}</span></div><br><br>`;
+      }
+    });
+  </script>
+</body>
+        </html>
